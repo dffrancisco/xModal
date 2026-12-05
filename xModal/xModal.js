@@ -506,101 +506,72 @@ var xModal = (() => {
           this.element.querySelector(".xModal-modal-content").removeAttribute("class");
         },
         resize(topLeft, topRight, buttonLeft, buttonRight) {
+          const cantos = {
+            "top-left": topLeft,
+            "top-right": topRight,
+            "bottom-left": buttonLeft,
+            "bottom-right": buttonRight
+          };
           const conteinerDiv = document.createElement("div");
-          let constCss = "";
-          if (topLeft == true || topLeft == void 0) {
-            const topLeftDiv = document.createElement("div");
-            topLeftDiv.classList.add("top-left", "resizer");
-            topLeftDiv.style = "left: -3px;top: -3px;cursor: nwse-resize;" + constCss;
-            topLeftDiv.style = "height: 0px;width: 0px;border-left: 10px solid transparent;border-right: 10px solid transparent;-webkit-transform: rotate(135deg);top: -1px;left: -5px;cursor: nwse-resize;" + constCss;
-            conteinerDiv.appendChild(topLeftDiv);
-          }
-          if (topRight == true || topRight == void 0) {
-            const topRightDiv = document.createElement("div");
-            topRightDiv.classList.add("top-right", "resizer");
-            topRightDiv.style = "right: -3px;top: -3px;cursor: nesw-resize;" + constCss;
-            topRightDiv.style = "height: 0px;width: 0px;border-left: 10px solid transparent;border-right: 10px solid transparent;-webkit-transform: rotate(-135deg);top: -1px;right: -5px;cursor: nesw-resize;" + constCss;
-            conteinerDiv.appendChild(topRightDiv);
-          }
-          if (buttonLeft == true || buttonLeft == void 0) {
-            const buttonLeftDiv = document.createElement("div");
-            buttonLeftDiv.classList.add("bottom-left", "resizer");
-            buttonLeftDiv.style = "height: 0px;width: 0px;border-left: 10px solid transparent;border-right: 10px solid transparent;-webkit-transform: rotate(45deg);bottom: 0px;left: -5px;cursor: nesw-resize;" + constCss;
-            conteinerDiv.appendChild(buttonLeftDiv);
-          }
-          if (buttonRight == true || buttonRight == void 0) {
-            const buttonRightDiv = document.createElement("div");
-            buttonRightDiv.classList.add("bottom-right", "resizer");
-            buttonRightDiv.style = "height: 0px;width: 0px;border-left: 10px solid transparent;border-right: 10px solid transparent;-webkit-transform: rotate(-45deg);bottom: 0px;right: -5px;cursor: nwse-resize;" + constCss;
-            conteinerDiv.appendChild(buttonRightDiv);
-          }
           conteinerDiv.classList.add("resizers");
-          this.element.appendChild(conteinerDiv);
-          const resizers = conteinerDiv.querySelectorAll(".resizer");
-          const minimum_size = 20;
-          let original_width = 0;
-          let original_height = 0;
-          let original_x = 0;
-          let original_y = 0;
-          let original_mouse_x = 0;
-          let original_mouse_y = 0;
-          for (let i = 0; i < resizers.length; i++) {
-            resizers[i].addEventListener("mousedown", function(e) {
+          const minWidth = 160;
+          const minHeight = 100;
+          for (const canto in cantos) {
+            if (cantos[canto] === false) continue;
+            const handle = document.createElement("div");
+            handle.classList.add("resizer", canto);
+            conteinerDiv.appendChild(handle);
+            const oeste = canto.endsWith("left");
+            const norte = canto.startsWith("top");
+            let inicio = null;
+            const mover = (e) => {
+              if (!inicio) return;
+              const el = ax.element;
+              const px = Math.min(Math.max(e.clientX, 0), window.innerWidth);
+              const py = Math.min(Math.max(e.clientY, 0), window.innerHeight);
+              const dx = (px - inicio.x) * (oeste ? -1 : 1);
+              const dy = (py - inicio.y) * (norte ? -1 : 1);
+              el.style.width = inicio.w + Math.max(dx, minWidth - inicio.rect.width) + "px";
+              el.style.height = inicio.h + Math.max(dy, minHeight - inicio.rect.height) + "px";
+              const rect = el.getBoundingClientRect();
+              const css = getComputedStyle(el);
+              const alvoLeft = oeste ? inicio.rect.right - rect.width : inicio.rect.left;
+              const alvoTop = norte ? inicio.rect.bottom - rect.height : inicio.rect.top;
+              el.style.left = parseFloat(css.left) + (alvoLeft - rect.left) + "px";
+              el.style.top = parseFloat(css.top) + (alvoTop - rect.top) + "px";
+            };
+            const parar = (e) => {
+              var _a;
+              inicio = null;
+              handle.classList.remove("ativo");
+              handle.removeEventListener("pointermove", mover);
+              handle.removeEventListener("pointerup", parar);
+              handle.removeEventListener("pointercancel", parar);
+              if ((_a = handle.hasPointerCapture) == null ? void 0 : _a.call(handle, e.pointerId))
+                handle.releasePointerCapture(e.pointerId);
+            };
+            handle.addEventListener("pointerdown", (e) => {
+              if (e.button) return;
               e.preventDefault();
-              original_width = parseFloat(
-                getComputedStyle(ax.element, null).getPropertyValue("width").replace("px", "")
-              );
-              original_height = parseFloat(
-                getComputedStyle(ax.element, null).getPropertyValue("height").replace("px", "")
-              );
-              original_x = ax.element.getBoundingClientRect().left;
-              original_y = ax.element.getBoundingClientRect().top;
-              original_mouse_x = e.pageX;
-              original_mouse_y = e.pageY;
-              window.addEventListener("mousemove", resize);
-              window.addEventListener("mouseup", stopResize);
-            });
-            let resize = (e) => {
-              if (resizers[i].classList.contains("bottom-right")) {
-                const width = original_width + (e.pageX - original_mouse_x);
-                const height = original_height + (e.pageY - original_mouse_y);
-                if (width > minimum_size) ax.element.style.width = width + "px";
-                if (height > minimum_size)
-                  ax.element.style.height = height + "px";
-              } else if (resizers[i].classList.contains("bottom-left")) {
-                const height = original_height + (e.pageY - original_mouse_y);
-                const width = original_width - (e.pageX - original_mouse_x);
-                if (height > minimum_size)
-                  ax.element.style.height = height + "px";
-                if (width > minimum_size) {
-                  ax.element.style.width = width + "px";
-                  ax.element.style.left = original_x + (e.pageX - original_mouse_x) + "px";
-                }
-              } else if (resizers[i].classList.contains("top-right")) {
-                const width = original_width + (e.pageX - original_mouse_x);
-                const height = original_height - (e.pageY - original_mouse_y);
-                if (width > minimum_size) ax.element.style.width = width + "px";
-                if (height > minimum_size) {
-                  ax.element.style.height = height + "px";
-                  ax.element.style.top = original_y + (e.pageY - original_mouse_y) + "px";
-                }
-              } else {
-                const width = original_width - (e.pageX - original_mouse_x);
-                const height = original_height - (e.pageY - original_mouse_y);
-                if (width > minimum_size) {
-                  ax.element.style.width = width + "px";
-                  ax.element.style.left = original_x + (e.pageX - original_mouse_x) + "px";
-                }
-                if (height > minimum_size) {
-                  ax.element.style.height = height + "px";
-                  ax.element.style.top = original_y + (e.pageY - original_mouse_y) + "px";
-                }
+              const css = getComputedStyle(ax.element);
+              inicio = {
+                x: e.clientX,
+                y: e.clientY,
+                w: parseFloat(css.width),
+                h: parseFloat(css.height),
+                rect: ax.element.getBoundingClientRect()
+              };
+              try {
+                handle.setPointerCapture(e.pointerId);
+              } catch (_) {
               }
-            };
-            let stopResize = () => {
-              window.removeEventListener("mousemove", resize);
-            };
+              handle.classList.add("ativo");
+              handle.addEventListener("pointermove", mover);
+              handle.addEventListener("pointerup", parar);
+              handle.addEventListener("pointercancel", parar);
+            });
           }
+          this.element.appendChild(conteinerDiv);
         }
       };
       ax.setMain(arg, raiz);

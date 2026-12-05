@@ -12,9 +12,88 @@
   /* transform: scale(1.2); */
 }
 
+/* Cantos de redimensionamento: área de toque de 16px com uma cantoneira discreta */
 .xModal-modal-main .resizer {
-  border-top: 10px solid #0000002b;
   position: absolute;
+  width: 16px;
+  height: 16px;
+  z-index: 2;
+  touch-action: none;
+  opacity: 0.4;
+  transition: opacity 0.15s ease;
+}
+
+.xModal-modal-main .resizer:hover,
+.xModal-modal-main .resizer.ativo {
+  opacity: 1;
+}
+
+/* branco com sombra escura: aparece sobre qualquer tema */
+.xModal-modal-main .resizer::before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 0 solid #fff;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+.xModal-modal-main .resizer.top-left {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+  /* menor em cima para não cobrir o botão de fechar */
+  width: 10px;
+  height: 10px;
+}
+.xModal-modal-main .resizer.top-left::before {
+  top: 3px;
+  left: 3px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 4px;
+}
+
+.xModal-modal-main .resizer.top-right {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+  /* menor em cima para não cobrir o botão de fechar */
+  width: 10px;
+  height: 10px;
+}
+.xModal-modal-main .resizer.top-right::before {
+  top: 3px;
+  right: 3px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 4px;
+}
+
+.xModal-modal-main .resizer.bottom-left {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.xModal-modal-main .resizer.bottom-left::before {
+  bottom: 3px;
+  left: 3px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 4px;
+}
+
+.xModal-modal-main .resizer.bottom-right {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+.xModal-modal-main .resizer.bottom-right::before {
+  bottom: 3px;
+  right: 3px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  border-bottom-right-radius: 4px;
 }
 
 /* .xModal-modal-main:after {
